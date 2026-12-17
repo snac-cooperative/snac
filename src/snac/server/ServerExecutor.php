@@ -2171,7 +2171,8 @@ class ServerExecutor {
 
                 // If this constellation is the correct version, and the user was editing it, then publish it
                 if ($current->getVersion() == $constellation->getVersion() && $inList) {
-                    $result = $this->corePublish($current);
+                    $message = $input["message"] ?? "User published constellation";
+                    $result = $this->corePublish($current,$message);
                 }
 
                 if (isset($result) && $result !== false) {
@@ -2227,7 +2228,7 @@ class ServerExecutor {
      * @param \snac\data\Constellation $constellation The constellation to publish
      * @return integer|boolean Returns the new version number on success or false on failure.
      */
-    protected function corePublish(&$constellation) {
+    protected function corePublish(&$constellation,$message="User published constellation") {
         if ($constellation->getArk() === null) {
             // We must mint an ark
             $arkManager = new \ark\ArkManager();
@@ -2260,7 +2261,7 @@ class ServerExecutor {
         $this->cStore->updateConstellationLookup($constellation, $selfDirect);
 
         return $this->cStore->writeConstellationStatus($this->user, $constellation->getID(),
-                                                        "published", "User published constellation");
+                                                        "published", $message);
     }
 
     /**
